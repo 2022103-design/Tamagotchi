@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="css/tamagochi.css">
+<title>Mascota Virtual</title>
+
+<style>
+
+body {
+    font-family: Arial;
+    background-color: #f5f5f5;
+    text-align: center;
+}
+
+#contenedor {
+    width: 900px;
+    margin: auto;
+    margin-top: 30px;
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+}
+
+#zonaMascota {
+    width: 450px;
+    height: 350px;
+    border: 3px solid black;
+    border-radius: 10px;
+    background-image: url("img/glep.png");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+#panel {
+    text-align: left;
+    font-size: 28px;
+}
+
+#objetos {
+    margin-top: 40px;
+}
+
+.objeto {
+    width: 90px;
+    margin: 10px;
+    cursor: grab;
+}
+
+.objeto:active {
+    cursor: grabbing;
+}
+
+</style>
+
+<script>
+
+let hambre    = 5;
+let sueno     = 17;
+let salud     = 50;
+let higiene   = 50;
+let felicidad = 50;
+
+document.addEventListener('DOMContentLoaded', (event) => {
+    actualizarLabels();
+    actualizarImg();
+});
+
+function dragstartHandler(ev) {
+    ev.dataTransfer.setData("text", ev.target.id);
+}
+
+function dragoverHandler(ev) {
+    ev.preventDefault();
+}
+
+function mostrarAnimacion(imgAccion) {
+    document.getElementById("zonaMascota").style.backgroundImage = "url('" + imgAccion + "')";
+    setTimeout(() => {
+        actualizarImg();
+    }, 2000);
+}
+
+function dropHandler(ev) {
+    ev.preventDefault();
+
+    const data = ev.dataTransfer.getData("text");
+
+    if (data == "comida") {
+        hambre += 10;
+        mostrarAnimacion("img/glepcomiendo.png");
+    }
+
+    if (data == "cama") {
+        sueno += 15;
+        mostrarAnimacion("img/glepdurmiendo.png");
+    }
+
+    if (data == "salud") {
+        salud += 15;
+        mostrarAnimacion("img/glepmedicina.png");
+    }
+
+    if (data == "higiene") {
+        higiene += 10;
+        mostrarAnimacion("img/glepbanando.png");
+    }
+
+    if (data == "felicidad") {
+        felicidad += 10;
+        sueno     -= 5;
+        hambre    -= 3;
+        mostrarAnimacion("img/glepjugando.png");
+    }
+
+    actualizarLabels();
+}
+
+function actualizarLabels() {
+    document.getElementById("lblPorcentajeHambre").innerHTML    = hambre    + "%";
+    document.getElementById("lblPorcentajeSueno").innerHTML     = sueno     + "%";
+    document.getElementById("lblPorcentajemedicina").innerHTML  = salud     + "%";
+    document.getElementById("lblPorcentajehigiene").innerHTML   = higiene   + "%";
+    document.getElementById("lblPorcentajefelicidad").innerHTML = felicidad + "%";
+}
+
+function actualizarImg() {
+    let imagen = "img/glep.png"; // normal por defecto
+
+    if (hambre <= 20) {
+        imagen = "img/glephambre.png";
+    } else if (sueno <= 20) {
+        imagen = "img/glepsueno.png";
+    } else if (higiene <= 20) {
+        imagen = "img/glepsucio.png";
+    } else if (salud <= 20) {
+        imagen = "img/glepenfermo.png";
+    } else if (felicidad <= 20) {
+        imagen = "img/gleptriste.png";
+    } else if (hambre >= 80 && felicidad >= 80) {
+        imagen = "img/glepjugando.png";
+    }
+
+    document.getElementById("zonaMascota").style.backgroundImage = "url('" + imagen + "')";
+}
+
+</script>
+
+</head>
+
+<body>
+
+<h1>Mascota Virtual</h1>
+
+<div id="contenedor">
+
+    <div id="zonaMascota"
+         ondrop="dropHandler(event)"
+         ondragover="dragoverHandler(event)">
+    </div>
+
+    <div id="panel">
+
+        <label>Hambre: </label>
+        <label id="lblPorcentajeHambre">0%</label>
+        <br><br>
+
+        <label>Sueño: </label>
+        <label id="lblPorcentajeSueno">0%</label>
+        <br><br>
+
+        <label>Salud: </label>
+        <label id="lblPorcentajemedicina">0%</label>
+        <br><br>
+
+        <label>Higiene: </label>
+        <label id="lblPorcentajehigiene">0%</label>
+        <br><br>
+
+        <label>Felicidad: </label>
+        <label id="lblPorcentajefelicidad">0%</label>
+
+    </div>
+
+</div>
+
+<div id="objetos">
+
+    <img id="comida"    class="objeto" src="img/comida.png"    draggable="true" ondragstart="dragstartHandler(event)">
+    <img id="cama"      class="objeto" src="img/almohada.png"  draggable="true" ondragstart="dragstartHandler(event)">
+    <img id="salud"     class="objeto" src="img/medicina.png"  draggable="true" ondragstart="dragstartHandler(event)">
+    <img id="higiene"   class="objeto" src="img/higiene.png"   draggable="true" ondragstart="dragstartHandler(event)">
+    <img id="felicidad" class="objeto" src="img/felicidad.png" draggable="true" ondragstart="dragstartHandler(event)">
+
+</div>
+
+</body>
+</html>
